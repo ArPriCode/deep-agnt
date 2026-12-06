@@ -41,3 +41,33 @@ def tool_specs():
         _make_spec("grep", "Search for a pattern across files in the repository.", {"pattern": "Pattern to search for."}),
         _make_spec("run_tests", "Run the test suite and return the results."),
     ]
+
+
+def format_tests(result):
+  lines = [result["summary"]]
+  for failure in result.get("failures", []):
+    lines.append(f"  {failure}")
+  return "\n".join(lines)
+
+
+def run_tool(workspace, name, arguments):
+    if name == "list_files":
+        return "\n".join(workspace.list())
+    if name == "read_file":
+        return workspace.read(arguments["path"])
+    if name == "write_file":
+        return workspace.write(arguments["path"], arguments["content"])
+    if name == "grep":
+        matches = workspace.grep(arguments["pattern"])
+        return "\n".join(matches) if matches else "(no matches)"
+    if name == "run_tests":
+        return format_tests(workspace.run_tests())
+    raise ValueError(
+        f"unknown tool {name!r}; the tools are list_files, read_file, write_file, grep, run_tests"
+    )
+
+
+def guard_write(path):
+    if path == "tests" or path.startswith("tests/") or "/tests/" in path or path.endswith("/tests"):
+        return f"refused: {path} is under tests/, and the tests are not yours to change"
+    return None

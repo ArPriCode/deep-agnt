@@ -95,3 +95,12 @@ def tool_result(block, content, is_error=False):
   if is_error:
     result["is_error"] = True
   return result
+
+
+def system_prompt():
+  return (
+      "You are a careful coding assistant. Always read a file before "
+      "changing it, send the complete contents of any file you write, "
+      "run the tests after making edits, and never modify anything under "
+      "tests/."
+  )

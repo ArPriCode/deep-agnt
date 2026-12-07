@@ -1,0 +1,12 @@
+def first_call(llm, question, system, max_tokens=100):
+  response = llm.messages.create(
+      system=system,
+      messages=[{"role": "user", "content": question}],
+      max_tokens=max_tokens,
+  )
+  return {
+      "text": response.text.strip(),
+      "stop_reason": response.stop_reason,
+      "input_tokens": response.usage.input_tokens,
+      "output_tokens": response.usage.output_tokens,
+  }

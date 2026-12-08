@@ -104,3 +104,7 @@ def system_prompt():
       "run the tests after making edits, and never modify anything under "
       "tests/."
   )
+
+
+def open_conversation(task):
+    return [{"role": "user", "content": task}]

@@ -118,3 +118,12 @@ def text_of(reply):
         if isinstance(block, dict) and block.get("type") == "text"
     ]
     return "\n".join(texts).strip()
+
+
+def turn_results(workspace, reply):
+    results = []
+    for block in reply.get("content", []):
+        if block.get("type") == "tool_use":
+            output, is_error = call_tool(workspace, block)
+            results.append(tool_result(block, output, is_error))
+    return {"role": "user", "content": results}

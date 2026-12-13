@@ -24,3 +24,18 @@ def build_index(docs):
                 index[term] = {}
             index[term][doc_id] = index[term].get(doc_id, 0) + 1
     return index
+
+
+import math
+
+
+def score(index, n_docs, query):
+    scores = {}
+    for term in tokenize(query):
+        postings = index.get(term)
+        if not postings:
+            continue
+        weight = math.log(1 + n_docs / len(postings))
+        for doc_id, count in postings.items():
+            scores[doc_id] = scores.get(doc_id, 0.0) + count * weight
+    return {doc_id: round(total, 3) for doc_id, total in scores.items()}

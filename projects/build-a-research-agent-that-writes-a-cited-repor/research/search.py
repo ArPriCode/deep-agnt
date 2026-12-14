@@ -39,3 +39,31 @@ def score(index, n_docs, query):
         for doc_id, count in postings.items():
             scores[doc_id] = scores.get(doc_id, 0.0) + count * weight
     return {doc_id: round(total, 3) for doc_id, total in scores.items()}
+
+
+def snippet(text: str, terms: list[str], width: int = 90) -> str:
+    lower_text = text.lower()
+    positions = [lower_text.find(term.lower()) for term in terms]
+    valid_positions = [pos for pos in positions if pos != -1]
+
+    if not valid_positions:
+        start = 0
+    else:
+        first_pos = min(valid_positions)
+        start = max(0, first_pos - width // 3)
+        if start > 0:
+            next_space = text.find(" ", start)
+            if next_space != -1:
+                start = next_space + 1
+
+    window = text[start : start + width]
+    end = start + len(window)
+
+    if end < len(text):
+        last_space = window.rfind(" ")
+        if last_space != -1:
+            window = window[:last_space]
+
+    prefix = "..." if start > 0 else ""
+    suffix = "..." if end < len(text) else ""
+    return f"{prefix}{window}{suffix}"

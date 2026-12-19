@@ -1,29 +1,35 @@
 import re
 
-
 def judge(llm, question, answer):
-  prompt = (
-      "Score the following answer against the question using a scale from 1 to"
-      " 5:\n1: Useless, completely wrong, or irrelevant\n2: Poor, mostly"
-      " incorrect or missing key information\n3: Acceptable, partially correct"
-      " but incomplete\n4: Good, accurate and helpful with minor room for"
-      " improvement\n5: Excellent, completely accurate, clear, and"
-      f" thorough\n\nQuestion: {question}\nAnswer: {answer}\n\nReply with a"
-      " single integer score from 1 to 5."
-  )
+    prompt = f"""Grade the answer to the question on a scale from 1 to 5.
+1: Useless, completely incorrect, or nonsense.
+2: Poor, mostly incorrect with major gaps.
+3: Mediocre, partially correct but incomplete or flawed.
+4: Good, mostly correct and helpful.
+5: Excellent, completely accurate and directly answers the question.
 
-  for method in ("generate", "complete", "ask", "invoke", "chat"):
-    if hasattr(llm, method):
-      response = getattr(llm, method)(prompt)
-      break
-  else:
-    response = llm(prompt)
+Question: {question}
+Answer: {answer}
 
-  text = getattr(response, "text", None) or getattr(response, "content", None) or str(response)
+Reply with a single integer from 1 to 5."""
 
-  match = re.search(r"-?\d+", text)
-  if not match:
-    return 1
+    if callable(llm):
+        response = llm(prompt)
+    elif hasattr(llm, "chat"):
+        response = llm.chat(prompt)
+    elif hasattr(llm, "complete"):
+        response = llm.complete(prompt)
+    elif hasattr(llm, "generate"):
+        response = llm.generate(prompt)
+    elif hasattr(llm, "ask"):
+        response = llm.ask(prompt)
+    elif hasattr(llm, "invoke"):
+        response = llm.invoke(prompt)
+    else:
+        raise AttributeError(f"Unknown LLM method. Available: {dir(llm)}")
 
-  score = int(match.group())
-  return max(1, min(5, score))
+    match = re.search(r'\d+', str(response))
+    if not match:
+        return 1
+    score = int(match.group())
+    return max(1, min(5, score))

@@ -47,3 +47,18 @@ def dedupe_questions(questions, threshold=0.8):
             kept_sets.append(terms)
             
     return kept
+
+
+def plan(question, model, limit=3):
+    prompt = (
+        f"Split the following question into up to {limit} focused sub-questions "
+        "a researcher could answer from a company's notes.\n"
+        "Output one sub-question per line and nothing else (no numbering, bullets, or extra text).\n\n"
+        f"Question: {question}"
+    )
+    reply = model.chat([{"role": "user", "content": prompt}])
+    text = reply_text(reply)
+    lines = parse_lines(text)
+    if not lines:
+        return []
+    return dedupe_questions(lines)[:limit]

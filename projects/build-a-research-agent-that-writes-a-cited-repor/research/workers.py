@@ -20,3 +20,22 @@ def parse_findings(text, allowed):
             })
 
     return findings
+
+
+def worker_prompt(subquestion, hits, docs):
+    by_id = {doc["id"]: doc for doc in docs}
+    blocks = []
+    for hit in hits:
+        doc_id = hit["id"] if isinstance(hit, dict) else hit
+        if doc_id not in by_id:
+            continue
+        doc = by_id[doc_id]
+        blocks.append(f"NOTE {doc['id']}: {doc['title']}\n{doc['text']}")
+    notes = "\n\n".join(blocks)
+    return (
+        f"Sub-question: {subquestion}\n\n"
+        f"{notes}\n\n"
+        "Use only these notes. Answer with one finding per line as "
+        'claim | SOURCE_ID | "exact quote copied from the note", '
+        "up to four lines, nothing else."
+    )

@@ -39,3 +39,13 @@ def worker_prompt(subquestion, hits, docs):
         'claim | SOURCE_ID | "exact quote copied from the note", '
         "up to four lines, nothing else."
     )
+
+
+def research(subquestion, docs, model, k=4):
+    hits = search(docs, subquestion, k)
+    if not hits:
+        return []
+    prompt = worker_prompt(subquestion, hits, docs)
+    reply = model.chat([{"role": "user", "content": prompt}])
+    allowed_ids = {hit["id"] for hit in hits}
+    return parse_findings(reply_text(reply), allowed_ids)

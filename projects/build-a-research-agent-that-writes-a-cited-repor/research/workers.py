@@ -49,3 +49,24 @@ def research(subquestion, docs, model, k=4):
     reply = model.chat([{"role": "user", "content": prompt}])
     allowed_ids = {hit["id"] for hit in hits}
     return parse_findings(reply_text(reply), allowed_ids)
+
+
+from concurrent.futures import ThreadPoolExecutor
+
+
+def research_all(subquestions, docs, model, budget=4, workers=3):
+    selected = list(subquestions)[:budget]
+
+    def run_one(subquestion):
+        try:
+            findings = research(subquestion, docs, model)
+            return findings if findings else []
+        except Exception:
+            return []
+
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            results = list(executor.map(run_one, selected))
+        return dict(zip(selected, results))
+
+    return {q: run_one(q) for q in selected}

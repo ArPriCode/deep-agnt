@@ -70,3 +70,16 @@ def research_all(subquestions, docs, model, budget=4, workers=3):
         return dict(zip(selected, results))
 
     return {q: run_one(q) for q in selected}
+
+
+def merge_findings(by_subquestion):
+    seen = set()
+    merged = []
+    for findings in by_subquestion.values():
+        for finding in findings:
+            norm_quote = " ".join(finding["quote"].split()).lower()
+            key = (finding["source_id"], norm_quote)
+            if key not in seen:
+                seen.add(key)
+                merged.append(finding)
+    return merged

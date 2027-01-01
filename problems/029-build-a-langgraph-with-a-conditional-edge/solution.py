@@ -1,5 +1,4 @@
 def build_graph():
-    """Return a compiled LangGraph that loops `work` then runs `finish`."""
     def work(state: State):
         return {"log": ["work"], "count": state["count"] + 1}
 
@@ -14,11 +13,7 @@ def build_graph():
     graph.add_node("finish", finish)
 
     graph.add_edge(START, "work")
-    graph.add_conditional_edges(
-        "work",
-        route,
-        {"work": "work", "finish": "finish"},
-    )
+    graph.add_conditional_edges("work", route, {"work": "work", "finish": "finish"})
     graph.add_edge("finish", END)
 
     return graph.compile()
